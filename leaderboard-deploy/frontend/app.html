@@ -210,6 +210,21 @@
 
     /* leaderboard */
     .lb-banner{margin:28px 0 24px;border-radius:6px;background:var(--banner);padding:30px 24px 28px;text-align:center;display:flex;flex-direction:column;align-items:center}
+    /* banner in two halves: the race on the left, the three top prizes on the right; light bands and a glow give the ground some depth */
+    .lb-banner{position:relative;overflow:hidden;flex-direction:row;justify-content:center;align-items:center;gap:56px;padding:34px 40px;
+      background:linear-gradient(115deg,transparent 0 22%,rgba(255,255,255,.05) 22% 31%,transparent 31% 58%,rgba(255,255,255,.04) 58% 63%,transparent 63% 82%,rgba(255,255,255,.05) 82% 100%),
+        radial-gradient(ellipse 38% 70% at 30% 52%,rgba(255,113,134,.3) 0%,transparent 70%),var(--banner)}
+    .lb-banner-main{display:flex;flex-direction:column;align-items:center;text-align:center;flex:0 1 420px;min-width:0}
+    .lb-banner-prizes{flex:0 1 380px;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .bprize{background:rgba(26,24,38,.72);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:14px 10px 12px;text-align:center}
+    .bprize-1{grid-column:1 / -1;padding:18px 10px 16px;border-color:rgba(255,113,134,.6);background:rgba(26,24,38,.82)}
+    .bprize-k{font-family:'Poppins',sans-serif;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.7);margin-bottom:2px}
+    .bprize-1 .bprize-k{color:#ff9db0}
+    .bprize-v{font-family:'Poppins',sans-serif;font-size:28px;font-weight:800;line-height:1.1;color:#fff}
+    .bprize-1 .bprize-v{font-size:48px}
+    .bprize-v span{color:var(--pink)}
+    .bprize-note{grid-column:1 / -1;font-size:12px;color:rgba(255,255,255,.75);text-align:center;margin-top:2px}
+    @media(max-width:820px){.lb-banner{flex-direction:column;gap:22px;padding:28px 18px}.lb-banner-main,.lb-banner-prizes{flex:none;width:100%;max-width:420px}.bprize-1 .bprize-v{font-size:38px}.bprize-v{font-size:22px}}
     .lb-header{padding:0}
     /* the sponsor logo is pink, so on the pink banner it sits on a dark plate */
     .lb-platform-logo{height:58px;box-sizing:content-box;padding:12px 22px;background:rgba(26,24,38,.8);border-radius:6px;margin-bottom:14px}
@@ -221,7 +236,7 @@
     .lb-code{color:rgba(255,255,255,.8);margin:0 0 14px}
     .cd-kicker{font-family:'Poppins',sans-serif;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.75);margin-bottom:8px}
     .countdown{margin-bottom:0}
-    .cd-num{font-family:'Poppins',sans-serif;font-size:28px;font-weight:700;background:rgba(26,24,38,.72);border:none;border-radius:5px;padding:10px 0;width:64px}
+    .cd-num{font-family:'Poppins',sans-serif;font-size:28px;font-weight:700;background:rgba(26,24,38,.78);border:1px solid rgba(255,113,134,.4);border-radius:5px;padding:10px 0;width:68px;font-size:30px}
     .cd-label{color:rgba(255,255,255,.7);font-family:'Poppins',sans-serif;letter-spacing:.06em}
     .cd-sep{color:rgba(255,255,255,.45);font-family:'Poppins',sans-serif;font-size:22px;padding-bottom:24px}
     .lb-cta-row{margin:20px 0 0}
@@ -435,6 +450,7 @@ function SiteLeaderboard({ cfg }) {
   return (
     <div>
       <div className="lb-banner f1">
+        <div className="lb-banner-main">
         {cfg.logo ? <img src={cfg.logo} className="lb-platform-logo" style={cfg.logoStyle} alt={cfg.name}/> : <div className="lb-sponsor">{cfg.name}</div>}
         <div className="lb-title">{cfg.title}</div>
         <div className="lb-prize-amt">{meta.prizePool ? <><span className="lb-prize-dollar">$</span>{Number(meta.prizePool).toLocaleString('en-US', {minimumFractionDigits:0, maximumFractionDigits:0})}</> : '-'}</div>
@@ -460,6 +476,15 @@ function SiteLeaderboard({ cfg }) {
           <div className="lb-cta-row">
             {cfg.signupUrl && <a href={cfg.signupUrl} target="_blank" rel="noreferrer" className="lb-cta-btn lb-cta-primary">Sign Up on {cfg.name}</a>}
             {cfg.viewUrl && <a href={cfg.viewUrl} target="_blank" rel="noreferrer" className="lb-cta-btn lb-cta-secondary">View Leaderboard on {cfg.name}</a>}
+          </div>
+        )}
+        </div>
+        {(meta.prizes || []).length >= 3 && (
+          <div className="lb-banner-prizes">
+            <div className="bprize bprize-1"><div className="bprize-k">1st place</div><div className="bprize-v"><span>$</span>{fmtNum(meta.prizes[0])}</div></div>
+            <div className="bprize"><div className="bprize-k">2nd place</div><div className="bprize-v"><span>$</span>{fmtNum(meta.prizes[1])}</div></div>
+            <div className="bprize"><div className="bprize-k">3rd place</div><div className="bprize-v"><span>$</span>{fmtNum(meta.prizes[2])}</div></div>
+            <div className="bprize-note">Top {meta.prizes.length} players get paid</div>
           </div>
         )}
       </div>
