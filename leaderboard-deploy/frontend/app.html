@@ -211,6 +211,9 @@
     /* leaderboard */
     .lb-banner{margin:28px 0 24px;border-radius:6px;background:var(--banner);padding:30px 24px 28px;text-align:center;display:flex;flex-direction:column;align-items:center}
     .lb-header{padding:0}
+    /* the sponsor logo is pink, so on the pink banner it sits on a dark plate */
+    .lb-platform-logo{height:58px;box-sizing:content-box;padding:12px 22px;background:rgba(26,24,38,.8);border-radius:6px;margin-bottom:14px}
+    .wpanel-logo{height:54px;width:auto;display:block;margin-bottom:4px}
     .lb-sponsor{font-family:'Poppins',sans-serif;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#ff9db0;margin-bottom:4px}
     .lb-title{font-family:'Poppins',sans-serif;font-size:24px;font-weight:800;font-style:italic;letter-spacing:0;color:#fff;margin-bottom:2px}
     .lb-prize-amt{font-family:'Poppins',sans-serif;font-size:64px;font-weight:800;gap:2px;margin-bottom:14px}
@@ -332,7 +335,8 @@ function HomePage({ setPage }) {
           </div>
         </div>
         <div className="wpanel">
-          <div className="wpanel-k">500 Casino Leaderboard</div>
+          <img className="wpanel-logo" src="/assets/500casino.png" alt="500 Casino"/>
+          <div className="wpanel-k">Weekly Leaderboard</div>
           <div className="wpanel-s"><span className="hero-pool-dot"/>Weekly prize pool</div>
           <div className="wpanel-amt"><span>$</span>{meta && meta.prizePool ? Number(meta.prizePool).toLocaleString('en-US', {maximumFractionDigits:0}) : '-'}</div>
           <div className="wpanel-cd">{!meta || over ? '\u00a0' : <>{upcoming ? 'Starts in' : 'Ends in'} <strong>{cd.d}d {String(cd.h).padStart(2,'0')}h {String(cd.m).padStart(2,'0')}m {String(cd.s).padStart(2,'0')}s</strong></>}</div>
@@ -515,7 +519,7 @@ function SiteLeaderboard({ cfg }) {
 
 // signupUrl and code are filled in when the 500 Casino referral link is known; without them the button and the code line stay hidden
 const LB_SITES = {
-  casino500: { name:'500 Casino', logo:null, title:'Weekly Leaderboard', playersUrl:'/players', metaUrl:'/lb-meta', signupUrl:null, code:null },
+  casino500: { name:'500 Casino', logo:'/assets/500casino.png', title:'Weekly Leaderboard', playersUrl:'/players', metaUrl:'/lb-meta', signupUrl:null, code:null },
 };
 
 function LeaderboardsPage() {
