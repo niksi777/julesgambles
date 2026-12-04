@@ -342,7 +342,7 @@ function HomePage({ setPage }) {
           <div style={{position:'relative',zIndex:1}}>
             <div className="hero-eyebrow">WELCOME TO</div>
             <div className="hero-title">KingJul95</div>
-            <div className="hero-sub">Exclusive leaderboards, bonus hunts, tournaments and more. Now with <strong style={{color:'#fff'}}>500 Casino</strong>.</div>
+            <div className="hero-sub">Exclusive leaderboards, bonus hunts, tournaments and more. Use code <strong style={{color:'#fff'}}>JULES95</strong> on 500 Casino.</div>
             <div className="hero-btns">
               <a className="hero-btn" onClick={() => setPage('leaderboards')}>View Leaderboards</a>
               <a href="https://kick.com/kingjul95" target="_blank" rel="noreferrer" className="hero-btn hero-btn-kick">Watch on Kick</a>
@@ -356,6 +356,7 @@ function HomePage({ setPage }) {
           <div className="wpanel-amt"><span>$</span>{meta && meta.prizePool ? Number(meta.prizePool).toLocaleString('en-US', {maximumFractionDigits:0}) : '-'}</div>
           <div className="wpanel-cd">{!meta || over ? '\u00a0' : <>{upcoming ? 'Starts in' : 'Ends in'} <strong>{cd.d}d {String(cd.h).padStart(2,'0')}h {String(cd.m).padStart(2,'0')}m {String(cd.s).padStart(2,'0')}s</strong></>}</div>
           <a className="hero-btn" onClick={() => setPage('leaderboards')}>See The Race</a>
+          <a href="https://join500.com/r/JULES95" target="_blank" rel="noreferrer" className="hero-btn hero-btn-kick" style={{marginTop:4}}>Sign Up on 500 Casino</a>
         </div>
       </div>
 
@@ -542,9 +543,8 @@ function SiteLeaderboard({ cfg }) {
   );
 }
 
-// signupUrl and code are filled in when the 500 Casino referral link is known; without them the button and the code line stay hidden
 const LB_SITES = {
-  casino500: { name:'500 Casino', logo:'/assets/500casino.png', title:'Weekly Leaderboard', playersUrl:'/players', metaUrl:'/lb-meta', signupUrl:null, code:null },
+  casino500: { name:'500 Casino', logo:'/assets/500casino.png', title:'Weekly Leaderboard', playersUrl:'/players', metaUrl:'/lb-meta', signupUrl:'https://join500.com/r/JULES95', code:'JULES95' },
 };
 
 function LeaderboardsPage() {
