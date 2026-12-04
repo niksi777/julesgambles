@@ -10,7 +10,8 @@ const PORT = process.env.PORT || 4000;
 // SPA routes
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, '../frontend/app.html')));
 app.get('/leaderboards', (req, res) => res.sendFile(path.join(__dirname, '../frontend/app.html')));
-app.get('/rewards', (req, res) => res.sendFile(path.join(__dirname, '../frontend/app.html')));
+// the Rewards page is gone; old links land on the home page
+app.get('/rewards', (req, res) => res.redirect(302, '/'));
 
 // Static files
 app.use(express.static(path.join(__dirname, '../frontend')));
