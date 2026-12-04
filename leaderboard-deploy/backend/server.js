@@ -1,12 +1,11 @@
 require('dotenv').config({ path: '/root/julesgambles/.env' });
 const express = require('express');
-const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
 const fs = require('fs');
 
 const app = express();
 app.use(express.json());
-const PORT = 4000;
+const PORT = process.env.PORT || 4000;
 
 // SPA routes
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, '../frontend/app.html')));
@@ -16,73 +15,80 @@ app.get('/rewards', (req, res) => res.sendFile(path.join(__dirname, '../frontend
 // Static files
 app.use(express.static(path.join(__dirname, '../frontend')));
 
-// ─── Gamba leaderboard ────────────────────────────────────────────────────
-const GAMBA_RACE_ID = 16798;
-const db = new sqlite3.Database(path.join(__dirname, 'database.db'));
+// ─── 500 Casino leaderboard ───────────────────────────────────────────────
+// Wager race among the players referred by the account. The numbers come from the 500 Casino influencer API
+// (Basic auth: account id + api secret, both only in /root/julesgambles/.env). Wagers arrive in BUX: 1666 BUX = 1 USD.
+const C500_URL = 'https://500.casino/api/v1/influencer/top-wager';
+const BUX_PER_USD = 1666;
+const PRIZES = [500, 250, 100, 50, 30, 25, 20, 15, 10, 5];
+const PRIZE_POOL = PRIZES.reduce((s, p) => s + p, 0);
+// the race period lives in a file so a new race needs no code change: { "start": "2026-12-06", "end": "2026-12-13" }.
+// It runs from 00:00 on the start date to 00:00 on the end date, Danish time.
+const PERIOD_PATH = '/root/julesgambles/casino500-period.json';
+const DEFAULT_PERIOD = { start: '2026-12-06', end: '2026-12-13' };
 
-db.serialize(() => {
-  db.run(`CREATE TABLE IF NOT EXISTS players (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    username TEXT, wager REAL, position INTEGER, avatar TEXT, reward REAL
-  )`);
-});
+function period() {
+  try { if (fs.existsSync(PERIOD_PATH)) return JSON.parse(fs.readFileSync(PERIOD_PATH, 'utf-8')); } catch (e) { console.log('500: could not read the period file:', e.message); }
+  return DEFAULT_PERIOD;
+}
+// midnight in Denmark on a YYYY-MM-DD date, as a UTC timestamp
+function danishMidnight(day) {
+  const utc = new Date(day + 'T00:00:00Z');
+  const hourInDenmark = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Copenhagen', hour: '2-digit', hour12: false }).format(utc));
+  return utc.getTime() - hourInDenmark * 3600 * 1000;
+}
+// the last day that is part of the race: the day before the end date
+function lastDay(end) { return new Date(new Date(end + 'T00:00:00Z').getTime() - 86400000).toISOString().slice(0, 10); }
 
-let gambaMeta = { endDate: null, prizePool: null };
+let players = [];
+let lastUpdated = null;
+
+// names are public on the page, so only the first and last two characters show
+function maskName(name) {
+  const n = String(name || 'Hidden');
+  return n.length <= 4 ? n : n.slice(0, 2) + '*'.repeat(n.length - 4) + n.slice(-2);
+}
 
 async function updateLeaderboard() {
   try {
-    const gql = JSON.stringify({
-      query: `query { getRaceById(raceId: ${GAMBA_RACE_ID}) { id prize_pool start_date end_date race_name competitors { id display_name total_wagered position avatar vip_level_name } prize_distribution { position percentage amount } } }`
-    });
-    const response = await fetch('https://gamba.com/_api/@', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'User-Agent': 'Mozilla/5.0',
-        'Referer': `https://gamba.com/promotions/exclusive-leaderboards/${GAMBA_RACE_ID}`,
-        'Origin': 'https://gamba.com',
-      },
-      body: gql,
-    });
+    const id = process.env.CASINO500_ACCOUNT_ID, secret = process.env.CASINO500_API_SECRET;
+    if (!id || !secret) { console.log('500: CASINO500_ACCOUNT_ID or CASINO500_API_SECRET is missing, no sync'); return; }
+    const p = period();
+    if (Date.now() < danishMidnight(p.start)) { players = []; return; }
+    const url = `${C500_URL}?period=period&from=${p.start}&to=${lastDay(p.end)}`;
+    const response = await fetch(url, { headers: { Authorization: 'Basic ' + Buffer.from(id + ':' + secret).toString('base64') } });
     const text = await response.text();
     let json;
-    try { json = JSON.parse(text); } catch { console.log('Gamba non-JSON response'); return; }
-
-    const race = json.data && json.data.getRaceById;
-    if (!race) { console.log('Gamba: no race data'); return; }
-
-    gambaMeta.endDate = race.end_date ? race.end_date.replace(' ', 'T') + 'Z' : null;
-    gambaMeta.prizePool = race.prize_pool || null;
-
-    const competitors = race.competitors;
-    if (!competitors || competitors.length === 0) { console.log('Gamba: no competitors'); return; }
-
-    const prizes = race.prize_distribution || [];
-    db.run('DELETE FROM players');
-    competitors.forEach(player => {
-      const prize = prizes.find(p => p.position === player.position);
-      db.run(
-        'INSERT INTO players (username, wager, position, avatar, reward) VALUES (?, ?, ?, ?, ?)',
-        [player.display_name, player.total_wagered, player.position, player.avatar, prize ? prize.amount : 0]
-      );
-    });
-    console.log(`Gamba leaderboard updated: ${competitors.length} players`);
+    try { json = JSON.parse(text); } catch { console.log('500: non-JSON response', response.status); return; }
+    if (!json.success || !Array.isArray(json.data)) { console.log('500: unexpected response', response.status, text.slice(0, 200)); return; }
+    players = json.data
+      .map(u => ({ username: maskName(u.username), wager: Number(u.wagerValue || 0) / BUX_PER_USD }))
+      .filter(u => u.wager > 0)
+      .sort((a, b) => b.wager - a.wager)
+      .slice(0, PRIZES.length)
+      .map((u, i) => ({ id: i + 1, username: u.username, wager: u.wager, position: i + 1, avatar: null, reward: PRIZES[i] }));
+    lastUpdated = Date.now();
+    console.log(`500 leaderboard updated: ${players.length} players`);
   } catch (err) {
-    console.log('Gamba update error:', err.message);
+    console.log('500 update error:', err.message);
   }
 }
 
 setInterval(updateLeaderboard, 150000);
 updateLeaderboard();
 
-app.get('/players', (req, res) => {
-  db.all('SELECT * FROM players ORDER BY position ASC', [], (err, rows) => {
-    if (err) return res.json([]);
-    res.json(rows);
+app.get('/players', (req, res) => res.json(players));
+
+app.get('/lb-meta', (req, res) => {
+  const p = period();
+  res.json({
+    startDate: new Date(danishMidnight(p.start)).toISOString(),
+    endDate: new Date(danishMidnight(p.end)).toISOString(),
+    prizePool: PRIZE_POOL,
+    prizes: PRIZES,
+    lastUpdated,
   });
 });
-
-app.get('/gamba-meta', (req, res) => res.json(gambaMeta));
 
 // ─────────────────────────────────────────────────────────────────────────────
 app.listen(PORT, () => console.log(`julesgambles running on port ${PORT}`));
