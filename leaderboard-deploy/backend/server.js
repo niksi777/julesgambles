@@ -13,6 +13,9 @@ app.get('/leaderboards', (req, res) => res.sendFile(path.join(__dirname, '../fro
 // the Rewards page is gone; old links land on the home page
 app.get('/rewards', (req, res) => res.redirect(302, '/'));
 
+// OBS overlay (1920x1080 browser source)
+app.get('/overlay', (req, res) => res.sendFile(path.join(__dirname, '../frontend/overlay.html')));
+
 // Static files
 app.use(express.static(path.join(__dirname, '../frontend')));
 

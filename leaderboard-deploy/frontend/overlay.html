@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8"/>
+  <title>KingJul95 stream overlay</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,500;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet"/>
+  <style>
+    /* Stream overlay for KingJul95, in the colours of 500 Casino. Made for a 1920x1080 browser source placed on top of everything.
+       See-through windows (put the sources behind the overlay): game 1468x826 at 16,16, webcam 404x280 at 1500,16, banner 356x200 at 572,861.
+       The chat panel (404x388 at 1500,312) is dark: put the chat on top of it. Bottom right is the live leaderboard top three.
+       ?guide paints the windows grey with their sizes, ?still stops the motion. Sized from the width, so 16:9 at any size works. */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { font-size: calc(100vw / 192); }
+    html, body { width: 100vw; height: 56.25vw; overflow: hidden; background: transparent; }
+    .ov { position: relative; width: 192rem; height: 108rem; font-family: 'Poppins', sans-serif; color: #fff; text-align: center; }
+    .ov > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .ov > .box { opacity: 0; transform: translateY(.8rem); transition: opacity .6s ease, transform .6s ease; }
+    .ready > .box { opacity: 1; transform: none; }
+
+    .guide { position: absolute; display: none; align-items: center; justify-content: center; background: #3b3f46; color: #c9ced6; font-size: 2.6rem; font-weight: 700; letter-spacing: .06em; border-radius: 1rem; }
+    .show-guide .guide { display: flex; }
+
+    .box { position: absolute; border-radius: 1rem; }
+
+    /* chat: a dark panel, the chat source goes on top */
+    .chat { left: 150rem; top: 31.2rem; width: 40.4rem; height: 38.8rem; background: #1e1c2c; border: .2rem solid #f5576d; }
+    .show-guide .chat::after { content: "CHAT 404 x 388"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #6f6a88; font-size: 2.6rem; font-weight: 700; letter-spacing: .06em; }
+
+    /* bottom left: the code */
+    .code { left: 1.6rem; top: 86.1rem; width: 53.6rem; height: 20rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem;
+      background: linear-gradient(115deg, transparent 0 24%, rgba(255,255,255,.05) 24% 36%, transparent 36% 70%, rgba(255,255,255,.05) 70% 78%, transparent 78%), linear-gradient(105deg, #43203f 0%, #742b55 48%, #b3446a 100%); }
+    .code-k { font-size: 2.6rem; font-weight: 700; letter-spacing: .22em; line-height: 1; color: #ffb3c1; padding-left: .22em; }
+    .code-v { font-size: 9.2rem; font-weight: 800; letter-spacing: .04em; line-height: 1; text-shadow: 0 .4rem 1.6rem rgba(26,24,38,.55); }
+
+    /* bottom, right of the banner: the sponsor and where to sign up */
+    .join { left: 94.4rem; top: 86.1rem; width: 54rem; height: 20rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2rem; background: #242134; }
+    .join img { height: 8.4rem; width: auto; display: block; }
+    .join-k { font-size: 1.8rem; font-weight: 600; letter-spacing: .14em; line-height: 1; color: #a09bb8; }
+    .join-v { font-size: 2.9rem; font-weight: 700; letter-spacing: .03em; line-height: 1; }
+    .join-v span { color: #f5576d; }
+
+    /* bottom right: the leaderboard, live */
+    .lb { left: 150rem; top: 71.6rem; width: 40.4rem; height: 34.8rem; padding: 1.5rem 1.6rem 1.6rem; display: flex; flex-direction: column; align-items: center;
+      background: linear-gradient(115deg, transparent 0 30%, rgba(255,255,255,.05) 30% 44%, transparent 44% 80%, rgba(255,255,255,.05) 80%), linear-gradient(105deg, #43203f 0%, #742b55 48%, #b3446a 100%); }
+    .lb-t { font-size: 1.9rem; font-weight: 800; font-style: italic; line-height: 1; }
+    .lb-amt { font-size: 5.2rem; font-weight: 800; line-height: 1.05; margin-top: .3rem; }
+    .lb-amt span { color: #ffb3c1; }
+    .lb-cd { font-size: 1.5rem; font-weight: 600; letter-spacing: .06em; line-height: 1; color: rgba(255,255,255,.8); margin: .4rem 0 1.2rem; white-space: nowrap; }
+    .lb-cd b { color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .rows { width: 100%; display: flex; flex-direction: column; gap: .8rem; }
+    .row { display: flex; align-items: center; gap: 1.2rem; height: 5.6rem; padding: 0 1.5rem 0 1rem; border-radius: .7rem; background: rgba(26,24,38,.78); font-size: 2.4rem; font-weight: 600; line-height: 1; }
+    .row i { font-style: normal; flex: none; width: 3.6rem; height: 3.6rem; border-radius: .5rem; display: flex; align-items: center; justify-content: center; font-size: 1.7rem; font-weight: 800; background: #6d6888; }
+    .row:nth-child(1) i { background: #f5576d; }
+    .row:nth-child(3) i { background: #a9684a; }
+    .row span { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .row.open span { color: #a09bb8; font-weight: 500; }
+    .row b { flex: none; font-weight: 800; }
+    .row b em { font-style: normal; color: #f5576d; }
+
+    .still * { transition: none !important; animation: none !important; }
+  </style>
+</head>
+<body>
+  <div class="ov" id="ov">
+    <!-- the plate with the windows cut out, and a frame around each window -->
+    <svg viewBox="0 0 1920 1080" preserveAspectRatio="none">
+      <path id="plate-path" fill="#1a1826" fill-rule="evenodd"/>
+      <g id="frames" fill="none"></g>
+    </svg>
+    <div class="guide" style="left:1.6rem; top:1.6rem; width:146.8rem; height:82.6rem">GAME 1468 x 826</div>
+    <div class="guide" style="left:150rem; top:1.6rem; width:40.4rem; height:28rem">WEBCAM 404 x 280</div>
+    <div class="guide" style="left:57.2rem; top:86.1rem; width:35.6rem; height:20rem">BANNER 356 x 200</div>
+
+    <div class="box chat"></div>
+
+    <div class="box code">
+      <div class="code-k">USE CODE</div>
+      <div class="code-v">JULES95</div>
+    </div>
+
+    <div class="box join">
+      <img src="/assets/500casino.png" alt="500 Casino"/>
+      <div class="join-k">SIGN UP ON</div>
+      <div class="join-v">JOIN500.COM/R/<span>JULES95</span></div>
+    </div>
+
+    <div class="box lb">
+      <div class="lb-t">WEEKLY LEADERBOARD</div>
+      <div class="lb-amt" id="amt"></div>
+      <div class="lb-cd" id="cd">&nbsp;</div>
+      <div class="rows" id="rows"></div>
+    </div>
+  </div>
+
+  <script>
+    var qs = new URLSearchParams(location.search);
+    var ov = document.getElementById('ov');
+    if (qs.has('guide')) ov.classList.add('show-guide');
+    if (qs.has('still')) document.body.classList.add('still');
+
+    // plate: everything except the windows; then a pink frame around each window
+    function rr(x, y, w, h, r) {
+      return 'M' + (x + r) + ' ' + y + 'h' + (w - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + r + 'v' + (h - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 -' + r + ' ' + r +
+        'h-' + (w - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 -' + r + ' -' + r + 'v-' + (h - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + r + ' -' + r + 'z';
+    }
+    var wins = [[16, 16, 1468, 826], [1500, 16, 404, 280], [572, 861, 356, 200]];
+    document.getElementById('plate-path').setAttribute('d', 'M0 0h1920v1080h-1920z' + wins.map(function (w) { return rr(w[0], w[1], w[2], w[3], 10); }).join(''));
+    document.getElementById('frames').innerHTML = wins.map(function (w) {
+      return '<path d="' + rr(w[0] - 1, w[1] - 1, w[2] + 2, w[3] + 2, 11) + '" stroke="#f5576d" stroke-width="2"/>';
+    }).join('');
+
+    // the leaderboard: prize pool, clock and the three top places with their prizes
+    var meta = null;
+    function money(n) { return Math.round(Number(n) || 0).toLocaleString('en-US'); }
+    function el(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+    function load() {
+      Promise.all([fetch('/players').then(function (r) { return r.json(); }), fetch('/lb-meta').then(function (r) { return r.json(); })]).then(function (res) {
+        var players = Array.isArray(res[0]) ? res[0] : [];
+        meta = res[1] || {};
+        var amt = document.getElementById('amt');
+        amt.textContent = '';
+        amt.appendChild(el('span', '$'));
+        amt.appendChild(document.createTextNode(money(meta.prizePool)));
+        var rows = document.getElementById('rows');
+        rows.textContent = '';
+        (meta.prizes || []).slice(0, 3).forEach(function (prize, i) {
+          var p = players[i];
+          var row = el('div', null, 'row' + (p ? '' : ' open'));
+          row.appendChild(el('i', String(i + 1)));
+          row.appendChild(el('span', p ? p.username : 'Open place'));
+          var b = el('b');
+          b.appendChild(el('em', '$'));
+          b.appendChild(document.createTextNode(money(prize)));
+          row.appendChild(b);
+          rows.appendChild(row);
+        });
+        tick();
+      }).catch(function () {});
+    }
+    function two(n) { return String(n).padStart(2, '0'); }
+    function tick() {
+      if (!meta || !meta.endDate) return;
+      var cd = document.getElementById('cd'), now = Date.now(), start = new Date(meta.startDate).getTime(), end = new Date(meta.endDate).getTime();
+      cd.textContent = '';
+      if (now >= end) { cd.textContent = 'FINAL RESULTS'; return; }
+      var s = Math.floor(((now < start ? start : end) - now) / 1000);
+      cd.appendChild(document.createTextNode(now < start ? 'STARTS IN ' : 'ENDS IN '));
+      cd.appendChild(el('b', Math.floor(s / 86400) + 'D ' + two(Math.floor(s % 86400 / 3600)) + 'H ' + two(Math.floor(s % 3600 / 60)) + 'M ' + two(s % 60) + 'S'));
+    }
+    load();
+    setInterval(load, 60000);
+    setInterval(tick, 1000);
+    ov.classList.add('ready');
+  </script>
+</body>
+</html>
