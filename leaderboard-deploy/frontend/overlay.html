@@ -27,24 +27,35 @@
     .show-guide .chat::after { content: "CHAT 404 x 388"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #6f6a88; font-size: 2.6rem; font-weight: 700; letter-spacing: .06em; }
 
     /* bottom left: the code */
-    .code { left: 1.6rem; top: 86.1rem; width: 53.6rem; height: 20rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem;
-      background: linear-gradient(115deg, transparent 0 24%, rgba(255,255,255,.05) 24% 36%, transparent 36% 70%, rgba(255,255,255,.05) 70% 78%, transparent 78%), linear-gradient(105deg, #43203f 0%, #742b55 48%, #b3446a 100%); }
+    .code { left: 1.6rem; top: 86.1rem; width: 53.6rem; height: 20rem; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem;
+      background: linear-gradient(105deg, #43203f 0%, #742b55 48%, #b3446a 100%); }
+    /* slanted light bands drift across the tile without a seam: one step sideways is exactly one band period */
+    .code::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; right: -23rem;
+      background: repeating-linear-gradient(115deg, transparent 0 14rem, rgba(255,255,255,.07) 14rem 20rem); animation: drift 9s linear infinite; }
+    @keyframes drift { to { transform: translateX(-22.07rem); } }
+    .code > * { position: relative; }
     .code-k { font-size: 2.6rem; font-weight: 700; letter-spacing: .22em; line-height: 1; color: #ffb3c1; padding-left: .22em; }
-    /* a band of light crosses the code now and then */
+    /* a band of light crosses the code and the code swells a little with it */
     .code-v { font-size: 9.2rem; font-weight: 800; letter-spacing: .04em; line-height: 1.05;
-      background: linear-gradient(100deg, #fff 0%, #fff 40%, #ff9db0 50%, #fff 60%, #fff 100%) 100% 0 / 300% 100%;
+      background: linear-gradient(100deg, #fff 0%, #fff 38%, #ff8fa5 50%, #fff 62%, #fff 100%) 100% 0 / 300% 100%;
       -webkit-background-clip: text; background-clip: text; color: transparent;
-      filter: drop-shadow(0 .4rem 1.2rem rgba(26,24,38,.55)); animation: glint 6s ease-in-out infinite; }
-    @keyframes glint { 0%, 65% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+      filter: drop-shadow(0 .4rem 1.2rem rgba(26,24,38,.55)); animation: glint 4.5s ease-in-out infinite; }
+    @keyframes glint { 0%, 45% { background-position: 100% 0; transform: scale(1); } 72% { transform: scale(1.06); } 100% { background-position: 0 0; transform: scale(1); } }
 
     /* bottom, right of the banner: the sponsor and where to sign up */
     .join { left: 94.4rem; top: 86.1rem; width: 54rem; height: 20rem; overflow: hidden; background: #242134; }
-    /* two messages take turns: one slides up and fades out while the other comes in */
-    .join-s { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2rem;
-      opacity: 0; transform: translateY(1.4rem); transition: opacity .7s ease, transform .7s ease; }
-    .join-s.on { opacity: 1; transform: none; }
-    .join-s.out { opacity: 0; transform: translateY(-1.4rem); }
-    .join-big { font-size: 7.4rem; font-weight: 800; line-height: 1; }
+    /* two messages take turns: the lines of one leave upwards together, the lines of the next come in from below one after another */
+    .join-s { position: absolute; inset: 0 0 .6rem 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2rem; }
+    .join-s > * { opacity: 0; transform: translateY(1.8rem); transition: opacity .3s ease, transform .3s ease; }
+    .join-s.on > * { opacity: 1; transform: none; transition: opacity .55s ease, transform .55s cubic-bezier(.2,.9,.3,1.2); }
+    .join-s.on > :nth-child(1) { transition-delay: .3s; }
+    .join-s.on > :nth-child(2) { transition-delay: .48s; }
+    .join-s.on > :nth-child(3) { transition-delay: .66s; }
+    .join-s.out > * { opacity: 0; transform: translateY(-1.8rem); }
+    /* a pink line along the bottom fills up until the next change */
+    .join-bar { position: absolute; left: 0; bottom: 0; height: .5rem; width: 100%; background: #f5576d; transform-origin: 0 50%; animation: bar 7s linear infinite; }
+    @keyframes bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .join-big { font-size: 4.6rem; font-weight: 800; letter-spacing: .02em; line-height: 1; }
     .join-big span { color: #f5576d; }
     .join-it { font-size: 2.6rem; font-weight: 800; font-style: italic; line-height: 1; }
     .join img { height: 8.4rem; width: auto; display: block; }
@@ -98,10 +109,11 @@
         <div class="join-v">JOIN500.COM/R/<span>JULES95</span></div>
       </div>
       <div class="join-s">
-        <div class="join-it">WEEKLY LEADERBOARD</div>
-        <div class="join-big" id="join-amt"></div>
-        <div class="join-v">JULESGAMBLES.COM</div>
+        <div class="join-it">WAGER REWARDS + LEADERBOARD</div>
+        <div class="join-k">CAN BE FOUND AT</div>
+        <div class="join-big">JULESGAMBLES<span>.COM</span></div>
       </div>
+      <div class="join-bar" id="join-bar"></div>
     </div>
 
     <div class="box lb">
@@ -141,10 +153,6 @@
         amt.textContent = '';
         amt.appendChild(el('span', '$'));
         amt.appendChild(document.createTextNode(money(meta.prizePool)));
-        var ja = document.getElementById('join-amt');
-        ja.textContent = '';
-        ja.appendChild(el('span', '$'));
-        ja.appendChild(document.createTextNode(money(meta.prizePool)));
         var rows = document.getElementById('rows');
         rows.textContent = '';
         (meta.prizes || []).slice(0, 3).forEach(function (prize, i) {
@@ -171,16 +179,16 @@
       cd.appendChild(document.createTextNode(now < start ? 'STARTS IN ' : 'ENDS IN '));
       cd.appendChild(el('b', Math.floor(s / 86400) + 'D ' + two(Math.floor(s % 86400 / 3600)) + 'H ' + two(Math.floor(s % 3600 / 60)) + 'M ' + two(s % 60) + 'S'));
     }
-    // the sign-up tile changes message every nine seconds (not with ?still, or when ?slide=2 holds the second one)
+    // the sign-up tile changes message each time the pink line is full (not with ?still; ?slide=2 holds the second one)
     var slides = document.querySelectorAll('.join-s'), cur = 0;
     function show(n) {
       slides[cur].classList.remove('on'); slides[cur].classList.add('out');
       var old = slides[cur];
-      setTimeout(function () { old.classList.remove('out'); }, 800);
+      setTimeout(function () { old.classList.remove('out'); }, 400);
       cur = n; slides[cur].classList.add('on');
     }
     if (qs.get('slide') === '2') show(1);
-    else if (!qs.has('still')) setInterval(function () { show((cur + 1) % slides.length); }, 9000);
+    else if (!qs.has('still')) document.getElementById('join-bar').addEventListener('animationiteration', function () { show((cur + 1) % slides.length); });
 
     load();
     setInterval(load, 60000);
