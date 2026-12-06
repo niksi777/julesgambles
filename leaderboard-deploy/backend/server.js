@@ -22,7 +22,8 @@ app.use(express.static(path.join(__dirname, '../frontend')));
 // ─── 500 Casino leaderboard ───────────────────────────────────────────────
 // Wager race among the players referred by the account. The numbers come from the 500 Casino influencer API
 // (Basic auth: account id + api secret, both only in /root/julesgambles/.env). Wagers arrive in BUX: 1666 BUX = 1 USD.
-// The live API calls the wager field playedValue (its documentation says wagerValue).
+// The race is ranked by XP (the API field xp), as 500 Casino counts it. playedValue is the wagered amount in BUX
+// (the documentation calls it wagerValue); it is kept as wager in USD but not shown or used for the ranking.
 const C500_URL = 'https://500.casino/api/v1/influencer/top-wager';
 const BUX_PER_USD = 1666;
 const PRIZES = [500, 250, 100, 50, 30, 25, 20, 15, 10, 5];
@@ -67,11 +68,11 @@ async function updateLeaderboard() {
     try { json = JSON.parse(text); } catch { console.log('500: non-JSON response', response.status); return; }
     if (!json.success || !Array.isArray(json.data)) { console.log('500: unexpected response', response.status, text.slice(0, 200)); return; }
     players = json.data
-      .map(u => ({ username: maskName(u.username), wager: Number(u.playedValue ?? u.wagerValue ?? 0) / BUX_PER_USD }))
-      .filter(u => u.wager > 0)
-      .sort((a, b) => b.wager - a.wager)
+      .map(u => ({ username: maskName(u.username), xp: Number(u.xp ?? 0), wager: Number(u.playedValue ?? u.wagerValue ?? 0) / BUX_PER_USD }))
+      .filter(u => u.xp > 0)
+      .sort((a, b) => b.xp - a.xp)
       .slice(0, PRIZES.length)
-      .map((u, i) => ({ id: i + 1, username: u.username, wager: u.wager, position: i + 1, avatar: null, reward: PRIZES[i] }));
+      .map((u, i) => ({ id: i + 1, username: u.username, xp: u.xp, wager: u.wager, position: i + 1, avatar: null, reward: PRIZES[i] }));
     lastUpdated = Date.now();
     console.log(`500 leaderboard updated: ${players.length} players`);
   } catch (err) {

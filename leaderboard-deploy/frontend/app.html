@@ -355,7 +355,7 @@ function HomePage({ setPage }) {
       <div className="navcards f2" style={{marginBottom:56}}>
         <a className="navcard" onClick={() => setPage('leaderboards')}>
           <div className="navcard-icon"><EmojiIcon code="1f3c6"/></div>
-          <div className="navcard-cap">Weekly wager race</div>
+          <div className="navcard-cap">Weekly XP race</div>
           <div className="navcard-label">LEADERBOARDS</div>
         </a>
         <a className="navcard navcard-soon">
@@ -425,7 +425,7 @@ function SiteLeaderboard({ cfg }) {
   const ended = meta.endDate && new Date(meta.endDate) < new Date();
 
   const fmtNum = v => Number(v || 0).toLocaleString('en-US', {minimumFractionDigits:0, maximumFractionDigits:0});
-  const fmtWager = v => `$${fmtNum(v)}`;
+  const fmtXp = v => `${Math.round(v || 0).toLocaleString("en-US")} XP`;
   const fmtPrize = v => `$${fmtNum(v)}`;
 
   const podiumOrder = top3.length === 3 ? [top3[1], top3[0], top3[2]] : top3;
@@ -491,8 +491,8 @@ function SiteLeaderboard({ cfg }) {
                   </div>
                   <div className="pstat-divider"/>
                   <div className="pstat-row">
-                    <span className="pstat-lbl muted">Wagered</span>
-                    <span className="pstat-val muted"><span>$</span>{fmtNum(p.wager)}</span>
+                    <span className="pstat-lbl muted">XP</span>
+                    <span className="pstat-val muted">{Math.round(p.xp || 0).toLocaleString("en-US")}</span>
                   </div>
                 </div>
               </div>
@@ -508,14 +508,14 @@ function SiteLeaderboard({ cfg }) {
             <div className="lbhead">
               <span className="lbh">#</span>
               <span className="lbh">Username</span>
-              <span className="lbh" style={{textAlign:'right'}}>Wagered</span>
+              <span className="lbh" style={{textAlign:'right'}}>XP</span>
               <span className="lbh" style={{textAlign:'right'}}>Prize</span>
             </div>
             {rest.map(p => (
               <div key={p.id} className="lbrow" style={p.empty ? {opacity:.5} : undefined}>
                 <span className="lbrk">{p.position}</span>
                 <span className="lbnm">{p.username}</span>
-                <span className="lbwager">{p.empty ? '-' : fmtWager(p.wager)}</span>
+                <span className="lbwager">{p.empty ? '-' : fmtXp(p.xp)}</span>
                 <span className="lbprize">{p.reward > 0 ? <><span className="lbprize-dollar">$</span>{fmtNum(p.reward)}</> : '-'}</span>
               </div>
             ))}
