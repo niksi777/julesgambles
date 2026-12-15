@@ -26,7 +26,7 @@ app.use(express.static(path.join(__dirname, '../frontend')));
 // (the documentation calls it wagerValue); it is kept as wager in USD but not shown or used for the ranking.
 const C500_URL = 'https://500.casino/api/v1/influencer/top-wager';
 const BUX_PER_USD = 1666;
-const PRIZES = [500, 250, 100, 50, 30, 25, 20, 15, 10, 5];
+const PRIZES = [1250, 500, 250, 150, 100, 80, 60, 50, 35, 25]; // 16-30 Dec 2026: first place half of the 2,500 pool
 const PRIZE_POOL = PRIZES.reduce((s, p) => s + p, 0);
 // the race period lives in a file so a new race needs no code change: { "start": "2026-12-06", "end": "2026-12-13" }.
 // It runs from 00:00 on the start date to 00:00 on the end date, Danish time.

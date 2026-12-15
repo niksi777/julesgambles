@@ -342,8 +342,8 @@ function HomePage({ setPage }) {
         </div>
         <div className="wpanel">
           <img className="wpanel-logo" src="/assets/500casino.png" alt="500 Casino"/>
-          <div className="wpanel-k">Weekly Leaderboard</div>
-          <div className="wpanel-s">Weekly prize pool</div>
+          <div className="wpanel-k">Leaderboard</div>
+          <div className="wpanel-s">Prize pool</div>
           <div className="wpanel-amt"><span>$</span>{meta && meta.prizePool ? Number(meta.prizePool).toLocaleString('en-US', {maximumFractionDigits:0}) : '-'}</div>
           <div className="wpanel-cd">{!meta || over ? '\u00a0' : <>{upcoming ? 'Starts in' : 'Ends in'} <strong>{cd.d}d {String(cd.h).padStart(2,'0')}h {String(cd.m).padStart(2,'0')}m {String(cd.s).padStart(2,'0')}s</strong></>}</div>
           <a className="hero-btn" onClick={() => setPage('leaderboards')}>See The Race</a>
@@ -355,7 +355,7 @@ function HomePage({ setPage }) {
       <div className="navcards f2" style={{marginBottom:56}}>
         <a className="navcard" onClick={() => setPage('leaderboards')}>
           <div className="navcard-icon"><EmojiIcon code="1f3c6"/></div>
-          <div className="navcard-cap">Weekly XP race</div>
+          <div className="navcard-cap">XP race</div>
           <div className="navcard-label">LEADERBOARDS</div>
         </a>
         <a className="navcard navcard-soon">
@@ -527,7 +527,7 @@ function SiteLeaderboard({ cfg }) {
 }
 
 const LB_SITES = {
-  casino500: { name:'500 Casino', logo:'/assets/500casino.png', title:'Weekly Leaderboard', playersUrl:'/players', metaUrl:'/lb-meta', signupUrl:'https://join500.com/r/JULES95', code:'JULES95' },
+  casino500: { name:'500 Casino', logo:'/assets/500casino.png', title:'Leaderboard', playersUrl:'/players', metaUrl:'/lb-meta', signupUrl:'https://join500.com/r/JULES95', code:'JULES95' },
 };
 
 function LeaderboardsPage() {
